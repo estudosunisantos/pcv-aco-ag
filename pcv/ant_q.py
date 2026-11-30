@@ -31,17 +31,20 @@ def executar_ant_q(
     gamma: float = 0.4,
     w: float = 10.0,
     seed: int = 42,
+    retornar_historico: bool = False,
 ) -> dict:
     t0 = time.perf_counter()
     rng = random.Random(seed)
     n = len(matriz)
     m = n if agentes is None else agentes
 
+    # Heuristica pre-calculada (1 / d)^beta em lista nativa (sem overhead NumPy)
     he_beta = [
         [0.0 if i == j else (1.0 / matriz[i][j]) ** beta for j in range(n)]
         for i in range(n)
     ]
 
+    # Inicializacao da Q-table: AQ_0 = 1 / (distancia_media * n)
     media_arestas = sum(
         matriz[i][j] for i in range(n) for j in range(n) if i != j
     ) / (n * (n - 1))
@@ -55,6 +58,10 @@ def executar_ant_q(
     melhor_global_custo = float("inf")
     melhor_global_tour: list[int] = []
     iteracao_melhor = -1
+
+    hist_melhor: list[float] = []
+    hist_media: list[float] = []
+    hist_std: list[float] = []
 
     for it in range(1, iteracoes + 1):
         rng.shuffle(inicio)
@@ -146,17 +153,33 @@ def executar_ant_q(
             aq[u][v] = novo_aq
             aq[v][u] = novo_aq
 
+        if retornar_historico:
+            hist_melhor.append(melhor_global_custo)
+            hist_media.append(statistics.mean(custos))
+            hist_std.append(statistics.pstdev(custos))
+
     tempo_segundos = time.perf_counter() - t0
     rota_ids = normalizar_rota_ids(melhor_global_tour)
     distancia_km = avaliar_rota(matriz, rota_ids)
 
-    return {
+    resultado = {
         "rota_ids": rota_ids,
         "distancia_km": distancia_km,
         "tempo_segundos": tempo_segundos,
         "iteracao_melhor": iteracao_melhor,
         "seed": seed,
     }
+    if retornar_historico:
+        resultado.update(
+            {
+                "melhor_tour_idx": melhor_global_tour,
+                "tours_finais": [list(t) for t in tours],
+                "hist_melhor": hist_melhor,
+                "hist_media": hist_media,
+                "hist_std": hist_std,
+            }
+        )
+    return resultado
 
 
 def main() -> None:
