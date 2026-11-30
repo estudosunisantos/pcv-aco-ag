@@ -26,7 +26,7 @@
     1
   ],
   "distancia_km": 47.62400341786233,
-  "tempo_segundos": 0.6629102409997358,
+  "tempo_segundos": 0.6820300290000318,
   "semente": 1,
   "parametros": {
     "iteracoes": 500,
@@ -42,7 +42,7 @@
     "media_distancia_km": 47.62400341786233,
     "desvio_padrao_km": 0.0,
     "pior_distancia_km": 47.62400341786233,
-    "tempo_medio_segundos": 0.7367843684666392
+    "tempo_medio_segundos": 0.7707466144666645
   },
   "ambiente": {
     "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
